@@ -1,6 +1,6 @@
-# Spectral Analysis of Albanian Inflation — DFT and FFT from scratch
+# Spectral Analysis of Albanian Inflation, DFT and FFT from scratch
 
-CSC109 Advanced Programming and Algorithms (Dr. Carlo Ciulla), WBU — Gersi Hoti
+CSC109 Advanced Programming and Algorithms (Dr. Carlo Ciulla), WBU, Gersi Hoti
 
 Build the Discrete Fourier Transform and the Cooley–Tukey FFT from scratch in Python,
 verify them against `numpy.fft`, benchmark O(N²) vs O(N log N), and use them on monthly
