@@ -1,6 +1,6 @@
-# Spectral analysis of Albanian inflation (DFT and FFT from scratch)
+# Spectral Analysis of Albanian Inflation, DFT and FFT from scratch
 
-CSC109 Advanced Programming and Algorithms, Dr. Carlo Ciulla, WBU. Gersi Hoti
+CSC109 Advanced Programming and Algorithms (Dr. Carlo Ciulla), WBU, Gersi Hoti
 
 The DFT and the Cooley-Tukey FFT are implemented in Python without using numpy.fft,
 then checked against numpy.fft and timed (O(N^2) vs O(N log N)). They are applied to
