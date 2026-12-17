@@ -1,1 +1,1 @@
-"""Sessions 3-4: recursive + iterative Cooley-Tukey FFT, inverse FFT, zero-padding. To be written."""
+# TODO session 3-4: recursive + iterative FFT, inverse FFT, zero padding

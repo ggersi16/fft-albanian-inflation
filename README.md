@@ -1,31 +1,32 @@
-# Spectral Analysis of Albanian Inflation — DFT and FFT from scratch
+# Spectral analysis of Albanian inflation (DFT and FFT from scratch)
 
-CSC109 Advanced Programming and Algorithms (Dr. Carlo Ciulla), WBU — Gersi Hoti
+CSC109 Advanced Programming and Algorithms, Dr. Carlo Ciulla, WBU. Gersi Hoti
 
-Build the Discrete Fourier Transform and the Cooley–Tukey FFT from scratch in Python,
-verify them against `numpy.fft`, benchmark O(N²) vs O(N log N), and use them on monthly
-Albanian CPI inflation (2011–2024): periodogram, reconstruction from a few coefficients
-(1D k-space experiment) and Fourier-term ARIMA forecasting.
+The DFT and the Cooley-Tukey FFT are implemented in Python without using numpy.fft,
+then checked against numpy.fft and timed (O(N^2) vs O(N log N)). They are applied to
+monthly Albanian CPI inflation, 2011-2024: periodogram, reconstruction from a few
+Fourier coefficients (1D version of k-space sampling) and Fourier terms in ARIMA.
 
 ## Setup
+
 ```
 pip install -r requirements.txt
 ```
-Put `albania_inflation_dataset_fixed.csv` in `data/`.
 
 ## Run
+
 ```
-python 00_load_and_plot.py      # session 1: data loaded + plotted -> figures/inflation_plot.png
+python 00_load_and_plot.py    # session 1: data and plot
+python 01_dft_demo.py         # session 2: DFT and inverse DFT compared with numpy
+python -m pytest -v           # tests
 ```
 
-## Structure
-| Path | What |
-|---|---|
-| `fourier/dft.py` | naive + matrix DFT, inverse DFT |
-| `fourier/fft.py` | recursive + iterative FFT, inverse FFT, zero-padding |
-| `fourier/spectral.py` | detrend, Hann window, periodogram, top-K reconstruction |
-| `tests/` | checks against `numpy.fft` |
-| `benchmarks/` | timing for N = 2^4 … 2^16 |
-| `notebooks/` | analysis notebooks |
-| `data/` | thesis dataset |
-| `figures/` | saved plots |
+## Files
+
+- `fourier/dft.py` - naive DFT, matrix DFT, inverse DFT
+- `fourier/fft.py` - recursive and iterative FFT, inverse FFT, zero padding
+- `fourier/spectral.py` - detrending, Hann window, periodogram, reconstruction
+- `tests/` - tests against numpy.fft
+- `benchmarks/` - timing for N = 2^4 to 2^16
+- `data/` - monthly inflation dataset
+- `figures/` - saved plots

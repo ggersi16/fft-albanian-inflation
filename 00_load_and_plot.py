@@ -1,18 +1,11 @@
 """
-CSC109 project - Session 1 (Wed 2 Dec): load the thesis data and plot it.
+Session 1: load the thesis dataset and plot the inflation series.
 
-Run from the project folder:
     python 00_load_and_plot.py
-or, if your CSV is somewhere else:
     python 00_load_and_plot.py "C:/path/to/albania_inflation_dataset_fixed.csv"
 
-What it does:
- 1. Reads the CSV and finds the date column and the inflation column by name.
- 2. Keeps 2011-2024 (the 168 months used in the thesis).
- 3. Plots the raw inflation series with the thesis structural breaks marked.
- 4. Plots the "prepared" series we will feed to the FFT later:
-    mean removed + linear trend removed (detrended).
- 5. Saves figures/inflation_plot.png and prints a short summary.
+Uses 2011-2024 (168 months, same as the thesis). Top plot is the raw series with
+the structural breaks, bottom is the detrended version that goes into the DFT/FFT.
 """
 import sys
 from pathlib import Path
@@ -25,12 +18,11 @@ HERE = Path(__file__).parent
 DEFAULT_CSV = HERE / "data" / "albania_inflation_dataset_fixed.csv"
 OUT_PNG = HERE / "figures" / "inflation_plot.png"
 
-# Structural breaks found in the thesis
+# breaks from the thesis
 BREAKS = {"Jul 2013": "2013-07-01", "Dec 2021": "2021-12-01", "Sep 2023": "2023-09-01"}
 
 
 def find_column(columns, keywords):
-    """Return the first column whose name contains any keyword (case-insensitive)."""
     for kw in keywords:
         for c in columns:
             if kw in c.lower():
@@ -41,18 +33,16 @@ def find_column(columns, keywords):
 def load_inflation(csv_path):
     df = pd.read_csv(csv_path)
 
-    # 1) date column: named like 'date'/'month'/'time', otherwise the first column
     date_col = find_column(df.columns, ["date", "month", "time", "period"]) or df.columns[0]
     df[date_col] = pd.to_datetime(df[date_col])
     df = df.set_index(date_col).sort_index()
 
-    # 2) inflation column: a year-over-year inflation column if it exists...
     infl_col = find_column(df.columns, ["infl", "yoy", "y_o_y"])
     if infl_col is not None:
         series = df[infl_col].astype(float)
         name = infl_col
     else:
-        # ...otherwise compute YoY % from a CPI index column: (CPI_t / CPI_{t-12} - 1) * 100
+        # no inflation column, so compute YoY % from the CPI index
         cpi_col = find_column(df.columns, ["cpi"])
         if cpi_col is None:
             raise SystemExit(f"Could not find an inflation or CPI column. Columns are: {list(df.columns)}")
@@ -64,32 +54,30 @@ def load_inflation(csv_path):
 
 
 def detrend(x):
-    """Remove the mean and the best-fit straight line, so the FFT sees only the wiggles."""
+    # subtract the least squares line (this also removes the mean)
     t = np.arange(len(x))
-    slope, intercept = np.polyfit(t, x, deg=1)   # least-squares line a*t + b
+    slope, intercept = np.polyfit(t, x, deg=1)
     return x - (slope * t + intercept)
 
 
 def main():
     csv_path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_CSV
     if not csv_path.exists():
-        raise SystemExit(f"CSV not found: {csv_path}\nCopy albania_inflation_dataset_fixed.csv into the data/ folder "
-                         "or pass its path as an argument.")
+        raise SystemExit(f"CSV not found: {csv_path}\nPut albania_inflation_dataset_fixed.csv in data/ "
+                         "or pass the path as an argument.")
 
     y, name = load_inflation(csv_path)
     x = y.to_numpy()
     x_detr = detrend(x)
     n = len(x)
-    next_pow2 = 1 << (n - 1).bit_length()   # 168 -> 256
+    next_pow2 = 1 << (n - 1).bit_length()
 
-    # ---- summary printed in the terminal ----
     print(f"Series used:        {name}")
     print(f"Months:             {n}  ({y.index[0]:%b %Y} - {y.index[-1]:%b %Y})")
     print(f"Mean / min / max:   {x.mean():.2f}% / {x.min():.2f}% ({y.idxmin():%b %Y}) / {x.max():.2f}% ({y.idxmax():%b %Y})")
-    print(f"FFT length:         {n} -> zero-padded to {next_pow2} (next power of 2)")
-    print(f"Frequency step:     1/{n} cycles per month -> longest cycle we can see = {n} months")
+    print(f"FFT length:         {n}, padded to {next_pow2}")
+    print(f"Frequency step:     1/{n} cycles per month, so the longest cycle is {n} months")
 
-    # ---- figure: raw (top) and detrended (bottom) ----
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 6.5), sharex=True)
 
     ax1.plot(y.index, x, color="#1f5fa8", lw=1.8)
@@ -104,7 +92,7 @@ def main():
 
     ax2.plot(y.index, x_detr, color="#2e8b57", lw=1.5)
     ax2.axhline(0, color="black", lw=0.8)
-    ax2.set_title("Prepared for the FFT: mean and linear trend removed")
+    ax2.set_title("Detrended (mean and linear trend removed)")
     ax2.set_ylabel("Deviation (pp)")
     ax2.grid(alpha=0.3)
 
@@ -117,4 +105,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
